@@ -183,6 +183,37 @@ open:
       - "Knowing the real driver, a resource threshold, a max instance cap, cold-start time, or something else, decides whether the pool and pluggable-scheduler questions above need answering or are moot."
       - "The design answers the requirement behind the count, not the count itself."
 
+  - title: "Replace the hand-written `instance_config.yml` with a registration interface"
+    status: "raised, not started"
+    raised: "2026-12-11"
+    owning_doc: "`design/data/lifecycle.yml`"
+    framing:
+      - "A create playbook hands its instances to molecule by writing `instance_config.yml` in a shape molecule expects, and nothing declares or versions that shape."
+      - "Create and destroy run as separate playbook invocations, so that file is the only thing that carries what create made to destroy."
+      - "Proposed is a module that records each resource as create makes it, and a lookup that reads the records back in a later step."
+      - "Recording each resource as it is made lets destroy remove what a failed create left behind."
+      - "Records that molecule owns let it report anything still recorded as present after destroy."
+      - "Undecided is whether an instance and any other owned resource, such as a network, are one record with a kind or two concepts."
+      - "Undecided is which collection carries the module and the lookup, and how its version relates to molecule's."
+      - "Undecided is whether a lookup that derives per-run names conflicts with run identity not being exported to playbooks, which the run identity item in this file covers."
+      - "The question is independent of how a provisioner is referenced, and it holds for hand-written create and destroy playbooks."
+
+  - title: "Reference a provisioner from a collection"
+    status: "raised, not started"
+    raised: "2026-12-11"
+    owning_doc: "`design/data/provisioning.yml`"
+    framing:
+      - "The create and destroy playbook pair is the provisioner, and today it is either written into each scenario or bundled in a driver installed with pip."
+      - "A driver couples its Python class to molecule's internals and needs a pip release beside the collections its playbooks call."
+      - "Proposed is a collection that carries a create and destroy playbook pair, named in the config by FQCN and installed through the existing dependency step."
+      - "ansible-playbook already resolves a collection playbook by FQCN, and molecule runs a configured playbook only from a file path."
+      - "Undecided is the key that names the provisioner, since `provisioner:` already names molecule's Ansible provisioner settings."
+      - "Undecided is how a provisioner declares its platform keys so a typo fails before create runs, for example an argument spec checked with `ansible.builtin.validate_argument_spec`."
+      - "Undecided is whether a command copies a referenced provisioner's playbooks into a scenario for the author to own."
+      - "Undecided is which reference provisioners ship alongside molecule."
+      - "Undecided is how a provisioner declares the contract version it targets and how molecule checks it."
+      - "Undecided is how a referenced provisioner squares with the author writing the step and with the reference example being a scaffolding proposal (`design/data/provisioning.yml`)."
+
 todo:
   residual_ephemeral:
     intro: "Marked Proposed in `design/data/ephemeral.yml` rather than open-ended, but not settled."
